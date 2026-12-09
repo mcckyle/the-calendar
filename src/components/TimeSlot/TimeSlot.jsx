@@ -1,6 +1,6 @@
 //Filename: TimeSlot.jsx
 //Author: Kyle McColgan
-//Date: 12 November 2026
+//Date: 7 December 2026
 //Description: This file contains the individual time slots for the Saint Louis Events project.
 
 import React from "react";
@@ -11,6 +11,7 @@ const TimeSlot = ({ hour, label, events = [], onEventClick, dayISO }) =>
 {
   const labelId = `time-${dayISO}-${hour}`;
   const hasEvents = events.length > 0;
+  const timeValue = `${String(hour).padStart(2, "0")}:00`;
 
   return (
     <div
@@ -18,10 +19,10 @@ const TimeSlot = ({ hour, label, events = [], onEventClick, dayISO }) =>
       role="group"
       aria-labelledby={labelId}
     >
-      <span id={labelId} className="time-label">{label}</span>
+      <time id={labelId} className="time-label" dateTime={timeValue}>{label}</time>
       <div
         className="slot-events"
-        role="list"
+        role={hasEvents ? "list" : "group"}
         aria-label={
           hasEvents
             ? `${events.length} ${events.length === 1 ? "event" : "events"}`

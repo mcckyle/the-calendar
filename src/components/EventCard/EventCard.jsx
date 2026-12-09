@@ -1,6 +1,6 @@
 //Filename: EventCard.jsx
 //Author: Kyle McColgan
-//Date: 8 October 2026
+//Date: 7 December 2026
 //Description: This file contains the embedded Event information for the Saint Louis React calendar project.
 
 import React from "react";
@@ -64,7 +64,12 @@ const EventCard = ({
 
 		{url && (
 		  <footer className="event-card-footer">
-		    <a href={url} target="_blank" rel="noopener noreferrer">
+		    <a
+		      href={url}
+		      target="_blank"
+			  rel="noopener noreferrer"
+			  aria-label={`Open ${title} event website in a new tab`}
+			>
 			  <span>Open event</span>
 			  <span aria-hidden="true">↗</span>
 			</a>

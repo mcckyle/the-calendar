@@ -7,12 +7,13 @@ exports[`TimeSlot > matches snapshot for default render. 1`] = `
     class="time-slot"
     role="group"
   >
-    <span
+    <time
       class="time-label"
+      datetime="undefined:00"
       id="time-undefined-undefined"
     >
       7:00 PM
-    </span>
+    </time>
     <div
       aria-label="2 events"
       class="slot-events"

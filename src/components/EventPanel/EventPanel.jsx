@@ -1,6 +1,6 @@
 //Filename: EventPanel.jsx
 //Author: Kyle McColgan
-//Date: 12 November 2026
+//Date: 7 December 2026
 //Description: This file contains the event modal for the Saint Louis Events project.
 
 import React, { useEffect, useRef } from "react";
@@ -32,11 +32,14 @@ const EventPanel = ({ selectedEvent, onClose }) => {
       return undefined;
     }
 
-    previousFocusRef.current = document.activeElement;
-
-    //Prevent the application from scrolling behind the panel.
+    const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
+    previousFocusRef.current = previousFocus;
+
+    //Lock background scrolling.
     document.body.style.overflow = "hidden";
+
+    //Move focus into the dialog.
     panel.focus();
 
     //Close on Escape.
@@ -56,12 +59,12 @@ const EventPanel = ({ selectedEvent, onClose }) => {
 
       const focusableElements = [
         ...panel.querySelectorAll(FOCUSABLE_ELEMENTS),
-      ].filter(
-        ((element) =>
-          !element.hasAttribute("hidden") &&
-          element.getAttribute("aria-hidden") !== "true" &&
-          element.getAttribute("aria-disabled") !== "true") &&
-          !element.closest("[inert]"));
+      ].filter((element) => {
+        return (
+          !element.closest("[hidden], [inert], [aria-hidden='true']") &&
+          element.getAttribute("aria-disabled") !== "true"
+        );
+      });
 
       if (focusableElements.length === 0)
       {
@@ -93,9 +96,7 @@ const EventPanel = ({ selectedEvent, onClose }) => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
 
-      const previousFocus = previousFocusRef.current;
-
-      //Return focus to the event that opened the panel.
+      //Restore focus to the event that opened the panel.
       if ((previousFocus instanceof HTMLElement) && (previousFocus.isConnected))
       {
         previousFocus.focus();
@@ -131,9 +132,9 @@ const EventPanel = ({ selectedEvent, onClose }) => {
         tabIndex={-1}
       >
         <header className="event-panel-header">
-          <p id="event-panel-title" className="event-panel-title">
+          <h2 id="event-panel-title" className="event-panel-title">
             Event details
-          </p>
+          </h2>
           <button
             type="button"
             className="close-button"

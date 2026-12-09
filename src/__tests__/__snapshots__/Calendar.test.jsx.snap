@@ -26,7 +26,7 @@ exports[`Calendar Component > matches snapshot for default render. 1`] = `
         aria-atomic="true"
         aria-live="polite"
         class="week-nav-label"
-        datetime="2025-10-31"
+        datetime="2025-10-26"
       >
         October 2025
       </time>
@@ -58,8 +58,88 @@ exports[`Calendar Component > matches snapshot for default render. 1`] = `
           role="row"
         >
           <div
+            class="day-item"
+            role="columnheader"
+          >
+            <span
+              class="day-label"
+            >
+              Sun
+            </span>
+            <time
+              class="day-date"
+              datetime="2025-10-26"
+            >
+              October 26
+            </time>
+          </div>
+          <div
+            class="day-item"
+            role="columnheader"
+          >
+            <span
+              class="day-label"
+            >
+              Mon
+            </span>
+            <time
+              class="day-date"
+              datetime="2025-10-27"
+            >
+              October 27
+            </time>
+          </div>
+          <div
+            class="day-item"
+            role="columnheader"
+          >
+            <span
+              class="day-label"
+            >
+              Tue
+            </span>
+            <time
+              class="day-date"
+              datetime="2025-10-28"
+            >
+              October 28
+            </time>
+          </div>
+          <div
+            class="day-item"
+            role="columnheader"
+          >
+            <span
+              class="day-label"
+            >
+              Wed
+            </span>
+            <time
+              class="day-date"
+              datetime="2025-10-29"
+            >
+              October 29
+            </time>
+          </div>
+          <div
             aria-current="date"
             class="day-item is-today"
+            role="columnheader"
+          >
+            <span
+              class="day-label"
+            >
+              Thu
+            </span>
+            <time
+              class="day-date"
+              datetime="2025-10-30"
+            >
+              October 30
+            </time>
+          </div>
+          <div
+            class="day-item"
             role="columnheader"
           >
             <span
@@ -69,7 +149,7 @@ exports[`Calendar Component > matches snapshot for default render. 1`] = `
             </span>
             <time
               class="day-date"
-              datetime="2025-10-30"
+              datetime="2025-10-31"
             >
               October 31
             </time>
@@ -85,92 +165,47 @@ exports[`Calendar Component > matches snapshot for default render. 1`] = `
             </span>
             <time
               class="day-date"
-              datetime="2025-10-31"
+              datetime="2025-11-01"
             >
               November 1
             </time>
           </div>
-          <div
-            class="day-item"
-            role="columnheader"
-          >
-            <span
-              class="day-label"
-            >
-              Sun
-            </span>
-            <time
-              class="day-date"
-              datetime="2025-11-01"
-            >
-              November 2
-            </time>
-          </div>
-          <div
-            class="day-item"
-            role="columnheader"
-          >
-            <span
-              class="day-label"
-            >
-              Mon
-            </span>
-            <time
-              class="day-date"
-              datetime="2025-11-02"
-            >
-              November 3
-            </time>
-          </div>
-          <div
-            class="day-item"
-            role="columnheader"
-          >
-            <span
-              class="day-label"
-            >
-              Tue
-            </span>
-            <time
-              class="day-date"
-              datetime="2025-11-03"
-            >
-              November 4
-            </time>
-          </div>
-          <div
-            class="day-item"
-            role="columnheader"
-          >
-            <span
-              class="day-label"
-            >
-              Wed
-            </span>
-            <time
-              class="day-date"
-              datetime="2025-11-04"
-            >
-              November 5
-            </time>
-          </div>
-          <div
-            class="day-item"
-            role="columnheader"
-          >
-            <span
-              class="day-label"
-            >
-              Thu
-            </span>
-            <time
-              class="day-date"
-              datetime="2025-11-05"
-            >
-              November 6
-            </time>
-          </div>
         </header>
+        <div
+          data-testid="week-day-column"
+        >
+          <span>
+            Sun Oct 26 2025
+          </span>
+        </div>
+        <div
+          data-testid="week-day-column"
+        >
+          <span>
+            Mon Oct 27 2025
+          </span>
+        </div>
+        <div
+          data-testid="week-day-column"
+        >
+          <span>
+            Tue Oct 28 2025
+          </span>
+        </div>
+        <div
+          data-testid="week-day-column"
+        >
+          <span>
+            Wed Oct 29 2025
+          </span>
+        </div>
+        <div
+          data-testid="week-day-column"
+        >
+          <span>
+            Thu Oct 30 2025
+          </span>
+        </div>
         <div
           data-testid="week-day-column"
         >
@@ -183,41 +218,6 @@ exports[`Calendar Component > matches snapshot for default render. 1`] = `
         >
           <span>
             Sat Nov 1 2025
-          </span>
-        </div>
-        <div
-          data-testid="week-day-column"
-        >
-          <span>
-            Sun Nov 2 2025
-          </span>
-        </div>
-        <div
-          data-testid="week-day-column"
-        >
-          <span>
-            Mon Nov 3 2025
-          </span>
-        </div>
-        <div
-          data-testid="week-day-column"
-        >
-          <span>
-            Tue Nov 4 2025
-          </span>
-        </div>
-        <div
-          data-testid="week-day-column"
-        >
-          <span>
-            Wed Nov 5 2025
-          </span>
-        </div>
-        <div
-          data-testid="week-day-column"
-        >
-          <span>
-            Thu Nov 6 2025
           </span>
         </div>
       </div>

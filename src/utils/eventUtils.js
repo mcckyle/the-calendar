@@ -1,99 +1,26 @@
 //Filename: eventUtils.js
 //Author: Kyle McColgan
-//Date: 13 November 2026
+//Date: 7 December 2026
 //Description: This file contains Calendar-related helper functions for the Saint Louis Events React project.
 
-const TIMEZONE = "America/Chicago";
+import { chicagoWallTimeToDate, getChicagoDateTimeParts, isValidDate } from "./dateHelpers";
 
-const CHICAGO_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
-    timeZone: TIMEZONE,
+const CHICAGO_TIME_ZONE = "America/Chicago";
+
+const EVENT_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
     year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    weekday: "short",
+    timeZone: CHICAGO_TIME_ZONE,
 });
-const CHICAGO_DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-US", {
-    timeZone: TIMEZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
+const EVENT_TIME_FORMATTER = new Intl.DateTimeFormat("en-US", {
     hour: "2-digit",
     minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
+    timeZone: CHICAGO_TIME_ZONE,
 });
 
-const isValidDate = (value) =>
-  value instanceof Date && Number.isFinite(value.getTime());
-
 export const isValidEventDate = isValidDate;
-
-const getChicagoParts = (date) => {
-    const parts = CHICAGO_DATE_TIME_FORMATTER.formatToParts(date);
-
-    const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-
-    return {
-        year: Number(values.year),
-        month: Number(values.month),
-        day: Number(values.day),
-        hour: Number(values.hour),
-    };
-};
-
-const chicagoWallTimeToDate = (year, month, day, hour, minute) => {
-    const targetDate = new Date(0);
-    targetDate.setUTCHours(0, 0, 0, 0);
-    targetDate.setUTCFullYear(year, month - 1, day);
-    targetDate.setUTCHours(hour, minute, 0, 0);
-
-    const targetTimestamp = targetDate.getTime();
-
-    if (!Number.isFinite(targetTimestamp))
-    {
-        return null;
-    }
-
-    let result = new Date(targetTimestamp);
-
-    //Iteratively correct the UTC candidate against Chicago wall time.
-    for (let attempt = 0; attempt < 4; attempt += 1)
-    {
-        const parts = CHICAGO_DATE_TIME_FORMATTER.formatToParts(result);
-
-        const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-
-        const represented = new Date(0);
-        represented.setUTCHours(0, 0, 0, 0);
-        represented.setUTCFullYear(Number(values.year), Number(values.month) - 1, Number(values.day));
-        represented.setUTCHours(Number(values.hour), Number(values.minute), 0);
-
-        const difference = targetTimestamp - represented.getTime();
-
-        if (difference === 0)
-        {
-            break;
-        }
-
-        result = new Date(result.getTime() + difference);
-    }
-
-    //Reject wall-clock times that do not exist because of DST.
-    const actual = getChicagoParts(result);
-    const matchesTarget =
-        actual.year === year &&
-        actual.month === month &&
-        actual.day === day &&
-        actual.hour === hour &&
-        Number(
-            CHICAGO_DATE_TIME_FORMATTER
-              .formatToParts(result)
-              .find(({ type }) => type === "minute")?.value
-        ) === minute;
-
-    return matchesTarget ? result : null;
-};
-
 export const formatEventDate = (value) =>
 {
     if (!isValidDate(value))
@@ -101,15 +28,16 @@ export const formatEventDate = (value) =>
         return null;
     }
 
-    return new Intl.DateTimeFormat("en-US", {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-        timeZone: TIMEZONE,
-    }).format(value);
+    return EVENT_DATE_FORMATTER.format(value);
 };
+export const formatTime = (date) => {
+    if (!isValidDate(date))
+    {
+        return null;
+    }
 
+    return EVENT_TIME_FORMATTER.format(date);
+};
 export const formatEventTimeRange = (startTime, endTime, allDay) =>
 {
     if (allDay)
@@ -150,19 +78,6 @@ export const hasEventMeta = (dateOrMeta, time, allDay) => {
     return Boolean(dateOrMeta || time || allDay);
 };
 
-export const formatTime = (date) => {
-    if (!isValidDate(date))
-    {
-        return null;
-    }
-
-    return new Intl.DateTimeFormat("en-US", {
-        hour: "numeric",
-        minute: "2-digit",
-        timeZone: TIMEZONE,
-    }).format(date);
-};
-
 export const convertTo12HourFormat = (time) => {
     if ((typeof time !== "string") || (!time.trim()))
     {
@@ -189,7 +104,7 @@ export const convertTo12HourFormat = (time) => {
     return `${adjustedHour}:${String(minute).padStart(2, "0")}${modifier}`;
 };
 
-//Parse a 12-hour clock value into a Chicago-local date.
+//Parse a 12-hour clock value into Chicago-local time.
 const parseTime = (time) => {
     if (typeof time !== "string")
     {
@@ -207,7 +122,7 @@ const parseTime = (time) => {
     const minute = Number(match[2]);
     const modifier = match[3].toUpperCase();
 
-    if ((hour < 1) || (hour > 12) || (minute > 59))
+    if ((hour < 1) || (hour > 12) || (minute < 0) || (minute > 59))
     {
         return null;
     }
@@ -239,21 +154,9 @@ export const parseEventTime = (date, time) => {
         return null;
     }
 
-    const year = Number(dateMatch[1]);
-    const month = Number(dateMatch[2]);
-    const day = Number(dateMatch[3]);
+    const [, year, month, day] = dateMatch;
 
-    //Validate the calendar date without relying on a local timezone.
-    const validationDate = new Date(0);
-    validationDate.setUTCHours(0, 0, 0, 0);
-    validationDate.setUTCFullYear(year, month - 1, day);
-
-    if ((validationDate.getUTCFullYear() !== year) || (validationDate.getUTCMonth() !== month - 1) || (validationDate.getUTCDate() !== day))
-    {
-        return null;
-    }
-
-    return chicagoWallTimeToDate(year, month, day, parsedTime.hour, parsedTime.minute);
+    return chicagoWallTimeToDate(Number(year), Number(month), Number(day), parsedTime.hour, parsedTime.minute);
 };
 
 // *** Legacy normalizeEvents for events.json events. ***
@@ -308,7 +211,7 @@ export const filterEventsByDay = (events, day) => {
         return []; // Guard against invalid input...
     }
 
-    const target = getChicagoParts(day);
+    const target = getChicagoDateTimeParts(day);
 
     return events.filter((event) => {
         if (!isValidDate(event?.startTime))
@@ -316,7 +219,7 @@ export const filterEventsByDay = (events, day) => {
             return false;
         }
 
-        const start = getChicagoParts(event.startTime);
+        const start = getChicagoDateTimeParts(event.startTime);
 
         return (
             start.year === target.year &&
@@ -334,7 +237,7 @@ export const groupEventsByHour = (day, events) => {
         return eventsByHour;
     }
 
-    const target = getChicagoParts(day);
+    const target = getChicagoDateTimeParts(day);
 
     for (const event of events)
     {
@@ -343,7 +246,7 @@ export const groupEventsByHour = (day, events) => {
             continue;
         }
 
-        const start = getChicagoParts(event.startTime);
+        const start = getChicagoDateTimeParts(event.startTime);
         const matchesDay =
             start.year === target.year &&
             start.month === target.month &&

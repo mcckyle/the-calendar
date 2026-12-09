@@ -1,6 +1,6 @@
 //Filename: CalendarContext.test.jsx
 //Author: Kyle McColgan
-//Date: 17 June 2026
+//Date: 8 December 2026
 //Description: This file contains the unit tests for the context component for the Saint Louis React calendar project.
 
 import React from 'react';
@@ -110,7 +110,7 @@ describe('CalendarContext', () => {
 	it('updates selectedDate when a valid date is provided.', () => {
 		const { result } = renderHook(() => useCalendarContext(), { wrapper });
 
-		const validDate = new Date("2024-12-11T00:00:00Z");
+		const validDate = new Date("2024-12-11T12:00:00Z");
 		act(() => {
 			result.current.selectDate(validDate);
 		});

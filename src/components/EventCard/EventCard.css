@@ -94,7 +94,7 @@
 /* ====================================
    EventCard Footer Link Styles.
 ======================================= */
-.event-card-footer { display: flex; padding-block-start: 0.125rem; }
+.event-card-footer { display: flex; }
 .event-card-footer a
 {
     display: inline-flex;

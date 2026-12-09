@@ -1,7 +1,7 @@
 //Filename: dateHelpers.js
 //Author: Kyle McColgan
-//Date: 12 November 2026
-//Description: This file contains some helper functions for the Saint Louis calendar project.
+//Date: 7 December 2026
+//Description: This file contains some helper functions for the Saint Louis Events calendar project.
 
 const CHICAGO_TIME_ZONE = "America/Chicago";
 
@@ -21,16 +21,181 @@ const CHICAGO_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "2-digit",
   day: "2-digit",
 });
+const CHICAGO_DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: CHICAGO_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
 
-const isValidDate = (date) =>
+export const isValidDate = (date) =>
   date instanceof Date && Number.isFinite(date.getTime());
 
-//Construct a UTC date without the special handling of years 0-99.
-const createUTCDate = (year, month, day) => {
+//Construct a UTC date without Date.UTC's special handling of years 0-99.
+//Month follows JavaScript's zero-based convention.
+export const createUTCDate = (year, monthIndex, day, hour = 0, minute = 0, second = 0) => {
   const date = new Date(0);
-  date.setUTCHours(0, 0, 0, 0);
-  date.setUTCFullYear(year, month, day);
+  date.setUTCHours(hour, minute, second, 0);
+  date.setUTCFullYear(year, monthIndex, day);
   return date;
+};
+
+const getDateParts = (formatter, date) => {
+  if (!isValidDate(date))
+  {
+    return null;
+  }
+
+  return Object.fromEntries(
+    formatter.formatToParts(date).map(({ type, value }) => [
+      type,
+      value,
+    ])
+  );
+};
+
+//Return the numeric Chicago-local date and time components.
+export const getChicagoDateTimeParts = (date) => {
+  const parts = getDateParts(CHICAGO_DATE_TIME_FORMATTER, date);
+
+  if (!parts)
+  {
+    return null;
+  }
+
+  return {
+    year: Number(parts.year),
+    month: Number(parts.month),
+    day: Number(parts.day),
+    hour: Number(parts.hour),
+    minute: Number(parts.minute),
+    second: Number(parts.second),
+  };
+};
+
+export const getChicagoISODate = (date = new Date()) => {
+  const parts = getDateParts(CHICAGO_DATE_FORMATTER, date);
+  if (!parts)
+  {
+    return "";
+  }
+
+  return [
+    parts.year.padStart(4, "0"),
+    parts.month.padStart(2, "0"),
+    parts.day.padStart(2, "0"),
+  ].join("-");
+};
+
+//Convert a Chicago-local wall-clock time into its UTC instant.
+//The iterative correction accounts for CST/CDT automatically.
+export const chicagoWallTimeToDate = (year, month, day, hour = 0, minute = 0, second = 0) => {
+  const values = [year, month, day, hour, minute, second];
+  if (!values.every(Number.isInteger))
+  {
+    return null;
+  }
+
+  if ((month < 1) || (month > 12) || (day < 1) || (hour < 0) || (hour > 23) || (minute < 0) || (minute > 59) || (second < 0) || (second > 59))
+  {
+    return null;
+  }
+
+  const target = createUTCDate(year, month - 1, day, hour, minute, second);
+
+  //Reject invalid or normalized calendar dates.
+  if ((target.getUTCFullYear() !== year) || (target.getUTCMonth() !== month - 1) || (target.getUTCDate() !== day))
+  {
+    return null;
+  }
+
+  const targetTimestamp = target.getTime();
+
+  if (!Number.isFinite(targetTimestamp))
+  {
+    return null;
+  }
+
+  let result = new Date(targetTimestamp);
+
+  //Correct the candidate against the actual Chicago wall time.
+  for (let attempt = 0; attempt < 4; attempt += 1)
+  {
+    const parts = getChicagoDateTimeParts(result);
+    if (!parts)
+    {
+      return null;
+    }
+
+    const represented = createUTCDate(
+      parts.year,
+      parts.month - 1,
+      parts.day,
+      parts.hour,
+      parts.minute,
+      parts.second
+    );
+
+    const difference = targetTimestamp - represented.getTime();
+
+    if (difference === 0)
+    {
+      break;
+    }
+
+    result = new Date(result.getTime() + difference);
+  }
+
+  //Reject nonexistent local times during the spring DST transition.
+  const actual = getChicagoDateTimeParts(result);
+  const matchesTarget =
+    actual?.year === year &&
+    actual?.month === month &&
+    actual?.day === day &&
+    actual?.hour === hour &&
+    actual?.minute === minute &&
+    actual?.second === second;
+
+  return matchesTarget ? result : null;
+};
+
+//Represent a Chicago calendar date independently of its UTC offset.
+//Noon UTC avoids crossing into an adjacent Chicago calendar date.
+export const getChicagoDateAnchor = (date) => {
+  const parts = getChicagoDateTimeParts(date);
+  if (!parts)
+  {
+    return null;
+  }
+
+  return createUTCDate(
+    parts.year,
+    parts.month - 1,
+    parts.day,
+    12
+  );
+};
+
+//Return the UTC instant corresponding to Sunday at Chicago midnight.
+export const getChicagoWeekStart = (date = new Date()) => {
+  const parts = getChicagoDateTimeParts(date);
+  if (!parts)
+  {
+    return null;
+  }
+
+  const calendarDate = createUTCDate(
+    parts.year,
+    parts.month - 1,
+    parts.day
+  );
+  calendarDate.setUTCDate(calendarDate.getUTCDate() - calendarDate.getUTCDay());
+
+  return chicagoWallTimeToDate(calendarDate.getUTCFullYear(), calendarDate.getUTCMonth() + 1, calendarDate.getUTCDate());
 };
 
 export const getFirstDayOfMonth = (year, month) => {
@@ -48,23 +213,6 @@ export const formatToISODate = (year, month, day) => {
     String(date.getUTCFullYear()).padStart(4, "0"),
     String(date.getUTCMonth() + 1).padStart(2, "0"),
     String(date.getUTCDate()).padStart(2, "0"),
-  ].join("-");
-};
-
-export const getChicagoISODate = (date = new Date()) => {
-  if (!isValidDate(date))
-  {
-    return "";
-  }
-
-  const parts = CHICAGO_DATE_FORMATTER.formatToParts(date);
-
-  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-
-  return [
-    String(values.year).padStart(4, "0"),
-    String(values.month).padStart(2, "0"),
-    String(values.day).padStart(2, "0"),
   ].join("-");
 };
 
