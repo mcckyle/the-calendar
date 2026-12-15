@@ -13,12 +13,12 @@ exports[`EventCard Component > matches snapshot. 1`] = `
         aria-hidden="true"
         class="event-card-accent"
       />
-      <h2
+      <h3
         class="event-card-title"
         id="event-card-title"
       >
         Sample Event
-      </h2>
+      </h3>
       <div
         aria-label="Event date and time"
         class="event-card-meta"

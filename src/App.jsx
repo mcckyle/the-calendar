@@ -1,6 +1,6 @@
 //Filename: App.jsx
 //Author: Kyle McColgan
-//Date: 7 December 2026
+//Date: 14 December 2026
 //Description: This file contains the parent component for the Saint Louis Events React project.
 
 import { CalendarProvider } from "./components/Calendar/CalendarContext";
@@ -11,14 +11,14 @@ import "./App.css";
 const App = () => (
     <CalendarProvider>
       <main className="app">
-        <header className="app-hero">
+        <header className="app-hero" aria-labelledby="app-title">
           <div className="app-hero-copy">
             <p className="app-hero-eyebrow">
               Saint Louis, Missouri
               <span aria-hidden="true"> · </span>
               Weekly Guide
             </p>
-            <h1 className="app-hero-title">
+            <h1 className="app-hero-title" id="app-title">
               Saint Louis <span>Events</span>
             </h1>
             <p className="app-hero-tagline">

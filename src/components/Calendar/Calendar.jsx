@@ -1,9 +1,9 @@
 //Filename: Calendar.jsx
 //Author: Kyle McColgan
-//Date: 7 December 2026
+//Date: 14 December 2026
 //Description: This file contains the parent component for the Saint Louis Events React project.
 
-import React, { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { convertTo12HourFormat, groupEventsByHour } from "../../utils/eventUtils";
 import { getChicagoISODate } from "../../utils/dateHelpers";
 import { useCalendarContext } from "./CalendarContext";

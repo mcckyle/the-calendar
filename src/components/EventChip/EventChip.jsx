@@ -1,9 +1,8 @@
 //Filename: EventChip.jsx
 //Author: Kyle McColgan
-//Date: 12 November 2026
+//Date: 14 December 2026
 //Description: This file contains the event chips for the Saint Louis Events project.
 
-import React from "react";
 import "./EventChip.css";
 
 const EventChip = ({ event, onClick }) => {
