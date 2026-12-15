@@ -1,13 +1,55 @@
 //Filename: CalendarContext.jsx
 //Author: Kyle McColgan
-//Date: 8 December 2026
+//Date: 14 December 2026
 //Description: This file contains the Calendar context component for the Saint Louis Events React project.
 
-import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { createUTCDate, getChicagoDateAnchor, getChicagoWeekStart, isValidDate } from "../../utils/dateHelpers";
 
 export const CalendarContext = createContext(null);
 export const useCalendarContext = () => useContext(CalendarContext);
+
+//Normalize supported date inputs without changing date-only semantics.
+const parseCalendarDate = (value) =>
+{
+  if ((value === null) || (value === undefined) || (value === ""))
+  {
+    return null;
+  }
+
+  let date;
+
+  if (typeof value === "string")
+  {
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+    if (match)
+    {
+      const [, year, month, day] = match;
+      date = createUTCDate(Number(year), Number(month) - 1, Number(day), 12);
+
+      //Reject dates that JavaScript would otherwise normalize.
+      if ((date.getUTCFullYear() !== Number(year)) || (date.getUTCMonth() !== Number(month) - 1) || (date.getUTCDate() !== Number(day)))
+      {
+        return null;
+      }
+    }
+    else
+    {
+      date = new Date(value);
+    }
+  }
+  else if ((value instanceof Date) || (typeof value === "number"))
+  {
+    date = new Date(value);
+  }
+  else
+  {
+    return null;
+  }
+
+  return isValidDate(date) ? date : null;
+};
 
 export const CalendarProvider = ({ children, initialDate }) => {
   const [currentDate, setCurrentDate] = useState(() =>
@@ -17,80 +59,59 @@ export const CalendarProvider = ({ children, initialDate }) => {
   );
   const [selectedDate, setSelectedDate] = useState(null);
 
+  //Navigate between calendar weeks.
   const changeWeek = useCallback((offset) => {
     if (!Number.isFinite(offset))
     {
       return;
     }
-    const date = getChicagoDateAnchor(currentDate);
-    if (!date)
+    setCurrentDate((current) =>
     {
-      return;
-    }
-    date.setUTCDate(date.getUTCDate() + Math.trunc(offset) * 7);
-    const nextWeek = getChicagoWeekStart(date);
-    if (nextWeek)
-    {
-      setCurrentDate(nextWeek);
-    }
-  }, [currentDate]);
+      const date = getChicagoDateAnchor(current);
 
+      if (!date)
+      {
+        return current;
+      }
+
+      date.setUTCDate(date.getUTCDate() + Math.trunc(offset) * 7);
+      return getChicagoWeekStart(date) ?? current;
+    });
+  }, []);
+
+  //Navigate between calendar months.
   const changeMonth = useCallback((offset) => {
     if (!Number.isFinite(offset))
     {
       return;
     }
 
-    const date = getChicagoDateAnchor(currentDate);
-    if (!date)
+    setCurrentDate((current) =>
     {
-      return;
-    }
-    const originalDay = date.getUTCDate();
+      const date = getChicagoDateAnchor(current);
 
-    //Move to the first day before changing months.
-    //This prevents month-end overflow.
-    date.setUTCDate(1);
-    date.setUTCMonth(date.getUTCMonth() + Math.trunc(offset));
-    const lastDay = createUTCDate(date.getUTCFullYear(), date.getUTCMonth() + 1, 0).getUTCDate();
-    date.setUTCDate(Math.min(originalDay, lastDay));
-    const nextWeek = getChicagoWeekStart(date);
-    if (nextWeek)
-    {
-      setCurrentDate(nextWeek);
-    }
-  }, [currentDate]);
-
-  const selectDate = useCallback((value) => {
-    if ((value === null) || (value === undefined) || (value === ""))
-    {
-      return;
-    }
-    let parsedDate;
-
-    //Preserve date-only values as calendar dates.
-    if (typeof value === "string")
-    {
-      const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-
-      if (match)
+      if (!date)
       {
-        parsedDate = createUTCDate(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
-
-        //Reject invalid or normalized calendar dates.
-        if ((parsedDate.getUTCFullYear() !== Number(match[1])) || (parsedDate.getUTCMonth() !== Number(match[2]) - 1) || (parsedDate.getUTCDate() !== Number(match[3])))
-        {
-          return;
-        }
+        return current;
       }
-    }
 
-    //Support Date instances and timestamps.
+      const originalDay = date.getUTCDate();
+
+      //Avoid overflowing into the following month.
+      date.setUTCDate(1);
+      date.setUTCMonth(date.getUTCMonth() + Math.trunc(offset));
+
+      const lastDay = createUTCDate(date.getUTCFullYear(), date.getUTCMonth() + 1, 0).getUTCDate();
+      date.setUTCDate(Math.min(originalDay, lastDay));
+      return getChicagoWeekStart(date) ?? current;
+    });
+  }, []);
+
+  //Select a Chicago-local calendar date.
+  const selectDate = useCallback((value) =>
+  {
+    const parsedDate = parseCalendarDate(value);
     if (!parsedDate)
-    {
-      parsedDate = new Date(value);
-    }
-    if (!isValidDate(parsedDate))
     {
       return;
     }
