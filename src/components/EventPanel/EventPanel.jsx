@@ -1,24 +1,31 @@
 //Filename: EventPanel.jsx
 //Author: Kyle McColgan
-//Date: 7 December 2026
+//Date: 14 December 2026
 //Description: This file contains the event modal for the Saint Louis Events project.
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import EventCard from "../EventCard/EventCard.jsx";
 import "./EventPanel.css";
 
 const FOCUSABLE_ELEMENTS = [
   "a[href]",
+  "area[href]",
   "button:not([disabled])",
   "input:not([disabled])",
   "select:not([disabled])",
   "textarea:not([disabled])",
+  "iframe",
+  "object",
+  "embed",
+  "summary",
+  '[contenteditable="true"]',
   '[tabindex]:not([tabindex="-1"])',
 ].join(", ");
 
 const EventPanel = ({ selectedEvent, onClose }) => {
   const panelRef = useRef(null);
+  const descriptionId = useId();
   const previousFocusRef = useRef(null);
   const isOpen = Boolean(selectedEvent);
 
@@ -32,12 +39,22 @@ const EventPanel = ({ selectedEvent, onClose }) => {
       return undefined;
     }
 
+    const appRoot = document.getElementById("root");
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
-    previousFocusRef.current = previousFocus;
 
-    //Lock background scrolling.
+    //Keep the application's original accessibility state.
+    const previousAriaHidden = appRoot?.getAttribute("aria-hidden");
+    const previousInert = appRoot?.inert;
+
+    //Prevent background scrolling and interaction.
     document.body.style.overflow = "hidden";
+
+    if (appRoot)
+    {
+      appRoot.setAttribute("aria-hidden", "true");
+      appRoot.inert = true;
+    }
 
     //Move focus into the dialog.
     panel.focus();
@@ -61,8 +78,10 @@ const EventPanel = ({ selectedEvent, onClose }) => {
         ...panel.querySelectorAll(FOCUSABLE_ELEMENTS),
       ].filter((element) => {
         return (
+          !element.disabled &&
+          element.getAttribute("aria-disabled") !== "true" &&
           !element.closest("[hidden], [inert], [aria-hidden='true']") &&
-          element.getAttribute("aria-disabled") !== "true"
+          element.getClientRects().length > 0
         );
       });
 
@@ -93,16 +112,30 @@ const EventPanel = ({ selectedEvent, onClose }) => {
 
     return () =>
     {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+
+      //Restore the application's original state.
+      document.body.style.overflow = previousOverflow;
+
+      if (appRoot)
+      {
+        if (previousAriaHidden === null)
+        {
+          appRoot.removeAttribute("aria-hidden");
+        }
+        else
+        {
+          appRoot.setAttribute("aria-hidden", previousAriaHidden);
+        }
+
+        appRoot.inert = previousInert;
+      }
 
       //Restore focus to the event that opened the panel.
       if ((previousFocus instanceof HTMLElement) && (previousFocus.isConnected))
       {
         previousFocus.focus();
       }
-
-      previousFocusRef.current = null;
     };
   }, [isOpen, onClose]);
 
@@ -128,7 +161,7 @@ const EventPanel = ({ selectedEvent, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="event-panel-title"
-        aria-describedby="event-panel-content"
+        aria-describedby={descriptionId}
         tabIndex={-1}
       >
         <header className="event-panel-header">
@@ -145,7 +178,7 @@ const EventPanel = ({ selectedEvent, onClose }) => {
           </button>
         </header>
 
-        <div id="event-panel-content" className="event-panel-body">
+        <div id={descriptionId} className="event-panel-body">
           <EventCard {...selectedEvent} />
         </div>
       </aside>

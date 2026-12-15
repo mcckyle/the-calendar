@@ -26,7 +26,7 @@
     inline-size: 100%;
     block-size: 100%;
 
-    background: rgb(2 8 23 / 68%);
+    background: rgb(2 8 23 / 72%);
     backdrop-filter: blur(4px) saturate(85%);
     -webkit-backdrop-filter: blur(4px) saturate(85%);
     cursor: default;
