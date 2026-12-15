@@ -1,9 +1,9 @@
 //Filename: dateHelpers.js
 //Author: Kyle McColgan
-//Date: 7 December 2026
+//Date: 14 December 2026
 //Description: This file contains some helper functions for the Saint Louis Events calendar project.
 
-const CHICAGO_TIME_ZONE = "America/Chicago";
+export const CHICAGO_TIME_ZONE = "America/Chicago";
 
 const WEEKDAY_FORMATTER = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
@@ -32,6 +32,19 @@ const CHICAGO_DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23",
 });
 
+export const MONTH_YEAR_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export const DAY_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
 export const isValidDate = (date) =>
   date instanceof Date && Number.isFinite(date.getTime());
 
@@ -58,7 +71,7 @@ const getDateParts = (formatter, date) => {
   );
 };
 
-//Return the numeric Chicago-local date and time components.
+//Return Chicago-local date and time components.
 export const getChicagoDateTimeParts = (date) => {
   const parts = getDateParts(CHICAGO_DATE_TIME_FORMATTER, date);
 
@@ -93,6 +106,9 @@ export const getChicagoISODate = (date = new Date()) => {
 
 //Convert a Chicago-local wall-clock time into its UTC instant.
 //The iterative correction accounts for CST/CDT automatically.
+//Nonexistent local times during spring DST transitions are rejected.
+//During an ambiguous fall-back hour, this implementation
+//resolves to the later matching instant (standard time).
 export const chicagoWallTimeToDate = (year, month, day, hour = 0, minute = 0, second = 0) => {
   const values = [year, month, day, hour, minute, second];
   if (!values.every(Number.isInteger))
@@ -122,7 +138,7 @@ export const chicagoWallTimeToDate = (year, month, day, hour = 0, minute = 0, se
 
   let result = new Date(targetTimestamp);
 
-  //Correct the candidate against the actual Chicago wall time.
+  //Correct the candidate against actual Chicago wall time.
   for (let attempt = 0; attempt < 4; attempt += 1)
   {
     const parts = getChicagoDateTimeParts(result);
@@ -150,7 +166,8 @@ export const chicagoWallTimeToDate = (year, month, day, hour = 0, minute = 0, se
     result = new Date(result.getTime() + difference);
   }
 
-  //Reject nonexistent local times during the spring DST transition.
+  //Verify that the resulting instant represents...
+  //...the exact requested Chicago-local wall time.
   const actual = getChicagoDateTimeParts(result);
   const matchesTarget =
     actual?.year === year &&
@@ -180,7 +197,7 @@ export const getChicagoDateAnchor = (date) => {
   );
 };
 
-//Return the UTC instant corresponding to Sunday at Chicago midnight.
+//Return the UTC instant corresponding to Sunday at midnight in America/Chicago.
 export const getChicagoWeekStart = (date = new Date()) => {
   const parts = getChicagoDateTimeParts(date);
   if (!parts)
@@ -198,10 +215,12 @@ export const getChicagoWeekStart = (date = new Date()) => {
   return chicagoWallTimeToDate(calendarDate.getUTCFullYear(), calendarDate.getUTCMonth() + 1, calendarDate.getUTCDate());
 };
 
+//Month is zero-based.
 export const getFirstDayOfMonth = (year, month) => {
   return createUTCDate(year, month, 1).getUTCDay();
 };
 
+//Month is zero-based.
 export const getTotalDaysInMonth = (year, month) => {
   return createUTCDate(year, month + 1, 0).getUTCDate();
 };

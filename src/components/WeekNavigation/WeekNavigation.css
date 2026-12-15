@@ -53,7 +53,6 @@
 }
 .week-nav-button span { font-size: 1.05rem; font-weight: 500; line-height: 1; }
 .week-nav-button:active { background: color-mix(in srgb, var(--brand) 14%, transparent); }
-.week-nav-button:focus-visible { position: relative; z-index: 1; outline-offset: 1px; }
 
 @media (hover: hover)
 {

@@ -1,21 +1,15 @@
 //Filename: WeekNavigation.jsx
 //Author: Kyle McColgan
-//Date: 12 November 2026
+//Date: 14 December 2026
 //Description: This file contains the week navigation functionality for the Saint Louis Events project.
 
-import React from "react";
 import { useCalendarContext } from "../Calendar/CalendarContext.jsx";
+import { MONTH_YEAR_FORMATTER } from "../../utils/dateHelpers";
 import "./WeekNavigation.css";
 
 const WeekNavigation = () => {
   const { currentDate, changeWeek } = useCalendarContext();
-
-  const monthYear = currentDate.toLocaleDateString("en-US", {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC", //Explicitly force UTC.
-    });
-
+  const monthYear = MONTH_YEAR_FORMATTER.format(currentDate);
   const isoDate = currentDate.toISOString().slice(0, 10);
 
   return (
@@ -24,6 +18,7 @@ const WeekNavigation = () => {
         type="button"
         className="week-nav-button"
         aria-label="Previous week"
+        title="Previous week"
         onClick={() => changeWeek(-1)}
       >
         <span aria-hidden="true">←</span>
@@ -42,6 +37,7 @@ const WeekNavigation = () => {
         type="button"
         className="week-nav-button"
         aria-label="Next week"
+        title="Next week"
         onClick={() => changeWeek(1)}
       >
         <span aria-hidden="true">→</span>

@@ -1,10 +1,10 @@
 //Filename: WeekDayColumn.jsx
 //Author: Kyle McColgan
-//Date: 12 November 2026
+//Date: 14 December 2026
 //Description: This file contains the columns component for the Saint Louis React calendar project.
 
-import React from "react";
 import { getChicagoISODate } from "../../utils/dateHelpers";
+import { DAY_FORMATTER } from "../../utils/dateHelpers";
 import TimeSlot from "../TimeSlot/TimeSlot.jsx";
 import "./WeekDayColumn.css";
 
@@ -21,13 +21,7 @@ const WeekDayColumn = ({
 }) => {
   const dayISO = getChicagoISODate(day);
   const isToday = dayISO === getChicagoISODate();
-
-  const ariaLabel = `Events for ${day.toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  })}`;
+  const ariaLabel = `Events for ${DAY_FORMATTER.format(day)}`;
 
   return (
     <section

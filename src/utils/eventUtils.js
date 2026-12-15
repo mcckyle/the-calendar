@@ -1,11 +1,9 @@
 //Filename: eventUtils.js
 //Author: Kyle McColgan
-//Date: 7 December 2026
+//Date: 14 December 2026
 //Description: This file contains Calendar-related helper functions for the Saint Louis Events React project.
 
-import { chicagoWallTimeToDate, getChicagoDateTimeParts, isValidDate } from "./dateHelpers";
-
-const CHICAGO_TIME_ZONE = "America/Chicago";
+import { CHICAGO_TIME_ZONE, chicagoWallTimeToDate, getChicagoDateTimeParts, isValidDate } from "./dateHelpers";
 
 const EVENT_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
@@ -146,7 +144,7 @@ export const parseEventTime = (date, time) => {
         return null;
     }
 
-    const dateMatch = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const dateMatch = date.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
     const parsedTime = parseTime(time);
 
     if ((!dateMatch) || (!parsedTime))
@@ -205,28 +203,33 @@ export const parseEventTime = (date, time) => {
 //     }).filter(e => e.startTime !== null);
 // }
 
+//Compare two instants using their Chicago-local dates.
+const isSameChicagoDay = (first, second) =>
+{
+    const firstParts = getChicagoDateTimeParts(first);
+    const secondParts = getChicagoDateTimeParts(second);
+
+    if ((!firstParts) || (!secondParts))
+    {
+        return false;
+    }
+
+    return (
+        firstParts.year === secondParts.year &&
+        firstParts.month === secondParts.month &&
+        firstParts.day === secondParts.day
+    );
+};
+
 export const filterEventsByDay = (events, day) => {
     if ((!Array.isArray(events)) || (!isValidDate(day)))
     {
         return []; // Guard against invalid input...
     }
 
-    const target = getChicagoDateTimeParts(day);
-
-    return events.filter((event) => {
-        if (!isValidDate(event?.startTime))
-        {
-            return false;
-        }
-
-        const start = getChicagoDateTimeParts(event.startTime);
-
-        return (
-            start.year === target.year &&
-            start.month === target.month &&
-            start.day === target.day
-        );
-    });
+    return events.filter((event) =>
+      isSameChicagoDay(event?.startTime, day)
+    );
 };
 
 export const groupEventsByHour = (day, events) => {
@@ -239,20 +242,18 @@ export const groupEventsByHour = (day, events) => {
 
     const target = getChicagoDateTimeParts(day);
 
+    if (!target)
+    {
+        return eventsByHour;
+    }
+
     for (const event of events)
     {
-        if (!isValidDate(event?.startTime))
-        {
-            continue;
-        }
-
-        const start = getChicagoDateTimeParts(event.startTime);
-        const matchesDay =
-            start.year === target.year &&
-            start.month === target.month &&
-            start.day === target.day;
-
-        if (!matchesDay)
+        const start = getChicagoDateTimeParts(event?.startTime);
+        if ((!start) ||
+            (start.year !== target.year) ||
+            (start.month !== target.month) ||
+            (start.day !== target.day))
         {
             continue;
         }
