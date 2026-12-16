@@ -2,52 +2,43 @@
 [![License](https://img.shields.io/badge/License-MIT-blue)](./LICENSE)
 # Saint Louis Events
 
-A modern, accessible weekly events calendar for discovering what's happening across Saint Louis.
+A modern, accessible weekly calendar for discovering events across Saint Louis.
 
-The project provides a focused calendar interface for browsing local events by day and time.
+**View the live application:** https://mcckyle.github.io/the-calendar/
 
-**Live application:** https://mcckyle.github.io/the-calendar/
+Saint Louis Events brings local events together in a focused weekly calendar, making it easy to
+explore what's happening by day and time.
 
-> **Status:** Active development
+## Preview
 
-## Overview
-
-Saint Louis Events is designed around a simple idea: make local events easier to discover.
-
-The calendar presents a full-week view with events organized by day and time. Users can move between weeks and open individual events for additional information such as locations and links to the original event listing.
-
-Event data is supplied by the project's Spring Boot backend, which securely communicates with the Ticketmaster Discovery API.
+![Saint Louis Events calendar](./public/images/Screenshot_20261215_200541.png)
 
 ## Features
 
-- **Weekly calendar** - Browse a complete seven-day view of Saint Louis events.
-- **Week navigation** - Move forward and backward through available weeks.
-- **Time-based organization** - Events are grouped into hourly calendar slots.
-- **Event details** - Open an event to view its date, time, description, venue, and external link.
-- **Accessible interactions** - Uses semantic HTML, keyboard interaction, focus management, ARIA labeling, and reduced-motion support. 
-- **Client-side caching** - Recently requested weeks are retained in memory to reduce unnecessary requests.
-- **Adjacent-week prefetching** - Neighboring weeks are prefetched to make navigation feel immediate.
-- **Server-side caching** - The backend caches Ticketmaster responses before they reach the frontend.
+- **Weekly calendar** - Browse a complete seven-day view of local events.
+- **Week navigation** - Move between weeks to explore upcoming events.
+- **Hourly organization** - View events within their corresponding time slots.
+- **Event details** - Explore event dates, times, descriptions, venues, and external listings.
+- **Accessible interactions** - Semantic HTML, keyboard interaction, focus management, ARIA labeling, and reduced-motion support. 
+- **Client-side caching** - Retain recently requested event data in memory.
+- **Adjacent-week prefetching** - Load neighboring weeks to improve navigation responsiveness.
 
-## Screenshots
-
-![Saint Louis Events calendar](./public/images/Screenshot_20260930_184354.png)
-  
 ## Technology
 
-| Layer | Technology |
+| Area | Technology |
 | --- | --- |
-| UI | [React](https://react.dev/) |
+| Frontend | [React](https://react.dev/) |
 | Build tool | [Vite](https://vite.dev/) |
 | Styling | CSS |
-| Data source | Ticketmaster Discovery API |
-| Backend | Spring Boot |
-| Backend cache | Caffeine |
-| Testing | Vitest / React Testing Library |
+| Event data | [Ticketmaster Discovery API](https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/) |
+| Backend | [Spring Boot](https://spring.io/) |
+| Backend caching | Caffeine |
+| Testing | Vitest and React Testing Library |
 
 ## Architecture
 
-The frontend does not communicate directly with Ticketmaster.
+The frontend communicates with a dedicated Spring Boot backend rather than accessing
+Ticketmaster directly.
 
 ```text
 ┌─────────────────────────┐
@@ -62,7 +53,7 @@ The frontend does not communicate directly with Ticketmaster.
 │      Event Proxy        │
 └────────────┬────────────┘
              │
-             │ Cached request
+             │ Cached requests
              ▼
 ┌─────────────────────────┐
 │ Ticketmaster Discovery  │
@@ -70,35 +61,35 @@ The frontend does not communicate directly with Ticketmaster.
 └─────────────────────────┘
 ```
 
-This keeps the Ticketmaster API key on the server rather than exposing it in the browser.
+This architecture keeps the Ticketmaster API key on the server and out of the browser.
 
-The backend repository is available at: https://github.com/mcckyle/calendar-backend
+**Backend repository**: [mcckyle/calendar-backend](https://github.com/mcckyle/calendar-backend)
 
-## Installation
+## Getting Started
 
-To get the project running locally, follow these steps:
+### Prerequisites
 
-1. Clone the repository:
+- Node.js and npm
+- Access to the Saint Louis Events backend
+
+### Installation
+
+Clone the repository and install its dependencies:
    ```bash
    git clone https://github.com/mcckyle/the-calendar.git
-   ```
-
-2. Navigate into the project directory:
-   ```bash
    cd the-calendar
-   ```
-
-3. Install the dependencies:
-   ```bash
    npm install
    ```
 
-4. Run the development server:
+Start the development server:
    ```bash
    npm run dev
    ```
-
-The calendar will go live at `http://localhost:5173/the-calendar/`.
+   
+The application will be available at:
+   ```bash
+   http://localhost:5173/the-calendar/
+   ```
    
 ## Project Structure
 
@@ -177,60 +168,42 @@ the-calendar/
 
 ## Design Principles
 
-The interface is intentionally centered around a few principles:
+The project emphasizes:
 
-- **Clarity** - Events should be understandable at a glance.
-- **Accessibility** - The calendar should remain usable with keyboards and assistive technology.
-- **Responsiveness** - The calendar should remain useful across viewport sizes.
-- **Performance** - Cached and prefetched event data should make navigation feel immediate.
-
-## Development
-
-The project uses component-level organization to keep calendar functionality isolated and maintainable.
-
-Calendar behavior is separated from presentation where practical:
-
-- `Calendar` coordinates the weekly view.
-- `WeekNavigation` controls week changes.
-- `DaysOfWeek` provides the calendar header.
-- `WeekDayColumn` renders each day.
-- `TimeSlot` represents an individual hour.
-- `EventChip` provides the compact event information.
-- `EventPanel` displays detailed event information.
-- `EventCard` presents the selected event.
+- **Clarity** - Present event information in an easy-to-understand format.
+- **Accessibility** - Support keyboard navigation and assistive technologies.
+- **Responsiveness** - Maintain a useful experience across screen sizes.
+- **Performance** - Use caching and prefetching to reduce unnecessary requests.
 
 ## Roadmap
 
-Future development may include:
+Potential areas of future development include:
 
-- Expanded event sources beyond Ticketmaster.
+- Additional event data sources.
 - Improved event discovery and filtering.
 - Additional calendar views.
-- More refined mobile interactions.
-- User-oriented event features.
-
-The roadmap is intentionally flexible as the project evolves.
+- Better mobile interactions.
+- More user-oriented event features.
 
 ## Contributing
 
-This project is open-source and actively welcomes contributions. Here's how you can get involved:
+Contributions and suggestions are welcome.
 
 1. Fork the repository.
-2. Create a focused feature or fix branch.
-3. Make and test your changes.
-4. Commit with a clear message.
-5. Open a pull request describing the change.
+2. Create a branch for your changes.
+3. Implement and test your changes.
+4. Commit with a clear, descriptive message.
+5. Open a pull request explaining your contribution.
 
-For smaller ideas or potential bugs, opening an issue is also welcome.
+For bugs or smaller suggestions, feel free to open an issue.
 
 ## License
 
-Saint Louis Events is available under the [MIT LICENSE](./LICENSE).
+Saint Louis Events is distributed under the [MIT LICENSE](./LICENSE).
 
 ## Acknowledgements
 
-- **React**: A JavaScript library for building user interfaces. Special thanks to the React team for creating such a powerful and flexible tool.
-- **Vite**: A next-generation build tool that provides fast development and optimized production builds. Thanks to the Vite team for their excellent tool.
-- **CSS Grid & Flexbox**: Thank you to the CSS working group for developing these modern layout techniques that allowed for a responsive and user-friendly design.
-- **Open Source Community**: A huge thank you to the open-source community for providing numerous resources, tutorials, and libraries that made the development of this project much easier.
-- **Saint Louis Community**: Special thanks to the vibrant Saint Louis community for inspiring the creation of this calendar, and for providing a wealth of cultural and community events that enabled the project and its content.
+- **React** and **Vite** for the frontend development ecosystem.
+- **Ticketmaster** for providing event data through its Discovery API.
+- **The open-source community** for the tools and resources that support this project.
+- **The Saint Louis community** for inspiring the project and providing a wealth of cultural and community events that enabled the project and its content.
