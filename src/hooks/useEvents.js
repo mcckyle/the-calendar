@@ -1,9 +1,9 @@
 //Filename: useEvents.js
 //Author: Kyle McColgan
-//Date: 13 November 2026
+//Date: 15 December 2026
 //Description: This file contains the hook to call the backend endpoint for the Saint Louis Calendar React project.
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 
 const CACHE_TTL = 5 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 24;
@@ -12,14 +12,35 @@ const MAX_CACHE_ENTRIES = 24;
 const eventsCache = new Map();
 const inFlightRequests = new Map();
 
-const normalizeApiUrl = (apiUrl) =>
-  apiUrl.replace(/\/+$/, "");
+const normalizeApiUrl = (apiUrl) => apiUrl.trim().replace(/\/+$/, "");
 
 const getKey = (apiUrl, start, end) =>
   `${normalizeApiUrl(apiUrl)}|${start}_${end}`;
 
 const isValidDate = (date) =>
   date instanceof Date && Number.isFinite(date.getTime());
+
+const parseEventDate = (dateTime, localDate) => {
+  if ((typeof dateTime === "string") && (dateTime.trim()))
+  {
+    const date = new Date(dateTime);
+    return isValidDate(date) ? date : null;
+  }
+
+  //Represent date-only events at noon UTC to keep their
+  //Chicago calendar date when converted to the local timezone.
+  if ((typeof localDate === "string") && (/^\d{4}-\d{2}-\d{2}$/.test(localDate)))
+  {
+    const date = new Date(`${localDate}T12:00:00Z`);
+
+    if ((isValidDate(date)) && (date.toISOString().slice(0, 10) === localDate))
+    {
+      return date;
+    }
+  }
+
+  return null;
+};
 
 const normalizeEvents = (rawEvents = []) =>
 {
@@ -31,36 +52,25 @@ const normalizeEvents = (rawEvents = []) =>
   return rawEvents
     .map((event) =>
     {
-      const startISO = event?.dates?.start?.dateTime;
+      const startData = event?.dates?.start;
+      const startTime = parseEventDate(startData?.dateTime, startData?.localDate);
 
-      if ((typeof startISO !== "string") || (!startISO))
+      if (!startTime)
       {
         return null;
       }
 
-      const start = new Date(startISO);
-
-      if (!isValidDate(start))
-      {
-        return null;
-      }
-
-      const endISO = event?.dates?.end?.dateTime;
-      const parsedEnd = typeof endISO === "string"
-      ? new Date(endISO)
-      : null;
-      const end = isValidDate(parsedEnd)
-      ? parsedEnd
-      : null;
+      const endData = event?.dates?.end;
+      const endTime = parseEventDate(endData?.dateTime, endData?.localDate);
 
       const venue = event?._embedded?.venues?.[0];
 
       return {
         id: event.id,
-        title: event.name || "Untitled Event",
-        startTime: start,
-        endTime: end,
-        allDay: event?.dates?.start?.noSpecificTime === true,
+        title: event.name?.trim() || "Untitled Event",
+        startTime,
+        endTime,
+        allDay: startData?.noSpecificTime === true,
         description: event.info ?? event.pleaseNote ?? "",
         venueName: venue?.name ?? "",
         venueAddress: venue?.address?.line1 ?? "",
@@ -70,7 +80,7 @@ const normalizeEvents = (rawEvents = []) =>
       };
     })
     .filter(Boolean)
-    .sort((a, b) => a.startTime.getTime() - b.startTime.getTime());
+    .sort((a, b) => a.startTime - b.startTime);
 };
 
 const getWeekRange = (date) =>
@@ -121,6 +131,10 @@ const getCachedEvents = (key) =>
     eventsCache.delete(key);
     return null;
   }
+
+  //Refresh the entry's position in the LRU order.
+  eventsCache.delete(key);
+  eventsCache.set(key, cached);
 
   return cached.events;
 };
@@ -196,8 +210,8 @@ const fetchEvents = async (apiUrl, start, end, signal) =>
   });
 
   const request = fetch(
-    `${baseUrl}/api/events?${parameters.toString()}`,
-                        signal ? { signal } : undefined
+    `${baseUrl}/api/events?${parameters}`,
+     signal ? { signal } : undefined
   )
   .then(async (response) =>
   {
@@ -211,12 +225,18 @@ const fetchEvents = async (apiUrl, start, end, signal) =>
   .then((data) =>
   {
     const events = normalizeEvents(data?._embedded?.events ?? []);
-    setCachedEvents(key, events);
+
+    //An abandoned request must not populate the cache.
+    if (!signal?.aborted)
+    {
+      setCachedEvents(key, events);
+    }
+
     return events;
   })
   .finally(() =>
   {
-    //Do not let an older request remove a newer request's entry.
+    //An older request must never remove a newer request.
     if (inFlightRequests.get(key)?.promise === request)
     {
       inFlightRequests.delete(key);
@@ -267,15 +287,11 @@ export function useEvents(apiUrl, weekStart, weekEnd)
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const controllerRef = useRef(null); //Keep a ref to the current controller.
 
   useEffect(() =>
   {
-    if ((!apiUrl) || (!weekStart) || (!weekEnd))
+    if ((typeof apiUrl !== "string") || (!apiUrl.trim()) || (!weekStart) || (!weekEnd))
     {
-      controllerRef.current?.abort();
-      controllerRef.current = null;
-
       setEvents([]);
       setLoading(false);
       setError(null);
@@ -286,12 +302,9 @@ export function useEvents(apiUrl, weekStart, weekEnd)
     const key = getKey(apiUrl, weekStart, weekEnd);
     const cached = getCachedEvents(key);
 
-    controllerRef.current?.abort();
-
     //Serve immediately from cache.
     if (cached !== null)
     {
-      controllerRef.current = null;
       setEvents(cached);
       setLoading(false);
       setError(null);
@@ -301,7 +314,6 @@ export function useEvents(apiUrl, weekStart, weekEnd)
     }
 
     const controller = new AbortController();
-    controllerRef.current = controller;
 
     //Do not display events belonging to the previous week.
     setEvents([]);
@@ -342,15 +354,7 @@ export function useEvents(apiUrl, weekStart, weekEnd)
     };
 
     load();
-    return () =>
-    {
-      controller.abort();
-
-      if (controllerRef.current === controller)
-      {
-        controllerRef.current = null;
-      }
-    };
+    return () => controller.abort();
   }, [apiUrl, weekStart, weekEnd]);
 
   return { events, loading, error };
