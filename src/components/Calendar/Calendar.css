@@ -25,22 +25,39 @@
 }
 
 /* ====================================
+   Calendar Scroll Area Styles.
+======================================= */
+.calendar-scroll-shell
+{
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: auto;
+
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+.calendar-scroll-shell:focus-visible { outline: 2px solid var(--flag-blue-soft); outline-offset: -2px; }
+
+/* ====================================
    Calendar Feedback Messages Styles.
 ======================================= */
 .calendar-feedback
 {
     position: absolute;
+    z-index: 20;
     inset-block-start: 0.65rem;
     inset-inline-start: 50%;
-    z-index: 20;
     transform: translateX(-50%);
 
     inline-size: max-content;
     max-inline-size: min(calc(100% - 2rem), 32rem);
-    padding: 0.55rem 0.9rem;
+    padding: 0.6rem 0.9rem;
 
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    border: 1px solid color-mix(in srgb, var(--flag-red) 45%, var(--border-subtle));
+    border-inline-start: 3px solid var(--flag-red);
+    border-radius: var(--radius-sm);
 
     background: var(--surface-raised);
     color: var(--text-secondary);
@@ -51,23 +68,6 @@
     line-height: 1.45;
     text-align: center;
 }
-
-/* ====================================
-   Calendar Scroll Area Styles.
-======================================= */
-.calendar-scroll-shell
-{
-    position: relative;
-    min-inline-size: 0;
-    min-block-size: 0;
-    overflow: auto;
-
-    outline: none;
-    scrollbar-gutter: stable;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-}
-.calendar-scroll-shell:focus-visible { outline: 2px solid var(--brand-soft); outline-offset: -2px; }
 
 /* ====================================
    Calendar Weekly Grid Styles.

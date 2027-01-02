@@ -15,7 +15,7 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
 
-    background: color-mix(in srgb, var(--surface-raised) 96%, var(--brand) 4%);
+    background: color-mix(in srgb, var(--surface-raised) 94%, var(--flag-blue) 6%);
     color: var(--text-primary);
     text-align: start;
 
@@ -33,15 +33,15 @@
     inset-block: 0;
     inset-inline-start: 0;
     inline-size: 2px;
-    background: var(--brand-soft);
+    background: var(--flag-blue-soft);
     pointer-events: none;
 }
-.event-chip:focus-visible { border-color: var(--accent); }
+.event-chip:active { border-color: var(--flag-red); }
 .event-chip-title { display: -webkit-box; overflow: hidden; color: inherit; font-size: 0.71rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.4; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 @media (hover: hover)
 {
-    .event-chip:hover { border-color: color-mix(in srgb, var(--brand-soft) 45%, var(--border-subtle)); background: color-mix(in srgb, var(--surface-raised) 91%, var(--brand) 9%); }
+    .event-chip:hover { border-color: color-mix(in srgb, var(--flag-blue-soft) 45%, var(--border-subtle)); background: color-mix(in srgb, var(--surface-raised) 88%, var(--flag-blue) 12%); }
 }
 
 /* ====================================

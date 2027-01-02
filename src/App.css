@@ -5,6 +5,7 @@
 ======================================= */
 .app
 {
+    position: relative;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
 
@@ -16,13 +17,37 @@
 
     overflow: hidden;
     isolation: isolate;
+    background: var(--bg-primary);
     color: var(--text-primary);
+}
+.app::before
+{
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 4px;
+    pointer-events: none;
     background: radial-gradient(
-        ellipse 54rem 22rem at 50% -16rem,
-        color-mix(in srgb, var(--brand) 13%, transparent),
-        transparent 75%
+        circle at 38% 50%,
+        var(--flag-gold) 0,
+        var(--flag-gold) 6px,
+        transparent 7px
     ),
-    var(--bg-primary);
+    linear-gradient(
+        90deg,
+        var(--flag-red) 0%,
+        var(--flag-red) 35%,
+        var(--flag-white) 35%,
+        var(--flag-white) 36.2%,
+        var(--flag-blue) 36.2%,
+        var(--flag-blue) 39.8%,
+        var(--flag-white) 39.8%,
+        var(--flag-white) 41%,
+        var(--flag-red) 41%,
+        var(--flag-red) 100%
+    );
 }
 
 /* ====================================
@@ -32,15 +57,19 @@
 {
     display: grid;
     place-items: center;
-    padding-block: max(0.8rem, env(safe-area-inset-top)) 0.95rem;
+    padding-block: max(0.95rem, env(safe-area-inset-top)) 0.95rem;
     padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
     border-block-end: 1px solid var(--border-subtle);
-    background: color-mix(in srgb, var(--bg-primary) 96%, transparent);
+    background: radial-gradient(
+        ellipse 36rem 12rem at 50% -9rem,
+        color-mix(in srgb, var(--flag-blue) 16%, transparent),
+        transparent 75%
+    ), var(--bg-primary);
 }
-.app-hero-copy { display: grid; justify-items: center; gap: 0.45rem; inline-size: min(100%, 56rem); text-align: center; }
-.app-hero-eyebrow { color: var(--accent); font-size: 0.625rem; font-weight: 800; letter-spacing: 0.15em; line-height: 1.4; text-transform: uppercase; }
+.app-hero-copy { display: grid; justify-items: center; gap: 0.4rem; inline-size: min(100%, 56rem); text-align: center; }
+.app-hero-eyebrow { color: var(--flag-gold); font-size: 0.625rem; font-weight: 800; letter-spacing: 0.15em; line-height: 1.4; text-transform: uppercase; }
 .app-hero-title { color: var(--text-primary); font-size: clamp(1.9rem, 3.2vw, 2.65rem); font-weight: 800; letter-spacing: -0.065em; line-height: 1.05; text-wrap: balance; }
-.app-hero-title span { color: var(--brand-soft); }
+.app-hero-title span { color: var(--flag-blue-soft); }
 .app-hero-tagline { max-inline-size: 42rem; color: var(--text-secondary); font-size: clamp(0.72rem, 0.9vw, 0.82rem); line-height: 1.5; text-wrap: pretty; }
 
 /* ====================================

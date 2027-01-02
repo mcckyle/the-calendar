@@ -71,11 +71,11 @@
 /* ====================================
    DaysOfWeek Today State Styling.
  ======================================= */
-.day-item.is-today .day-label { color: var(--accent); }
+.day-item.is-today .day-label { color: var(--flag-gold); }
 .day-item.is-today .day-date
 {
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    background: color-mix(in srgb, var(--flag-gold) 10%, transparent);
+    border-color: color-mix(in srgb, var(--flag-gold) 30%, transparent);
 }
 
 /* ====================================

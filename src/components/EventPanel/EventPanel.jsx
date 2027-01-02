@@ -1,6 +1,6 @@
 //Filename: EventPanel.jsx
 //Author: Kyle McColgan
-//Date: 14 December 2026
+//Date: 1 January 2026
 //Description: This file contains the event modal for the Saint Louis Events project.
 
 import { useEffect, useId, useRef } from "react";
@@ -23,10 +23,18 @@ const FOCUSABLE_ELEMENTS = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(", ");
 
+const getFocusableElements = (container) =>
+  [ ...container.querySelectorAll(FOCUSABLE_ELEMENTS)].filter(
+    (element) =>
+      !element.disabled &&
+      element.getAttribute("aria-disabled") !== "true" &&
+      !element.closest("[hidden], [inert], [aria-hidden='true']") &&
+      element.getClientRects().length > 0
+);
+
 const EventPanel = ({ selectedEvent, onClose }) => {
   const panelRef = useRef(null);
   const descriptionId = useId();
-  const previousFocusRef = useRef(null);
   const isOpen = Boolean(selectedEvent);
 
   //Focus the panel when it opens & handle Escape key...
@@ -56,7 +64,7 @@ const EventPanel = ({ selectedEvent, onClose }) => {
       appRoot.inert = true;
     }
 
-    //Move focus into the dialog.
+    //Move keyboard focus into the dialog.
     panel.focus();
 
     //Close on Escape.
@@ -74,16 +82,7 @@ const EventPanel = ({ selectedEvent, onClose }) => {
         return;
       }
 
-      const focusableElements = [
-        ...panel.querySelectorAll(FOCUSABLE_ELEMENTS),
-      ].filter((element) => {
-        return (
-          !element.disabled &&
-          element.getAttribute("aria-disabled") !== "true" &&
-          !element.closest("[hidden], [inert], [aria-hidden='true']") &&
-          element.getClientRects().length > 0
-        );
-      });
+      const focusableElements = getFocusableElements(panel);
 
       if (focusableElements.length === 0)
       {
@@ -93,7 +92,7 @@ const EventPanel = ({ selectedEvent, onClose }) => {
       }
 
       const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
+      const lastElement = focusableElements.at(-1);
       const activeElement = document.activeElement;
 
       if ((event.shiftKey) && ((activeElement === firstElement) || (activeElement === panel)))

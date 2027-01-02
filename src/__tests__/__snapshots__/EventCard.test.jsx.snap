@@ -3,7 +3,7 @@
 exports[`EventCard Component > matches snapshot. 1`] = `
 <DocumentFragment>
   <article
-    aria-labelledby="event-card-title"
+    aria-labelledby="_r_8_"
     class="event-card"
   >
     <header
@@ -15,7 +15,7 @@ exports[`EventCard Component > matches snapshot. 1`] = `
       />
       <h3
         class="event-card-title"
-        id="event-card-title"
+        id="_r_8_"
       >
         Sample Event
       </h3>

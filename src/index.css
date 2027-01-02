@@ -11,6 +11,40 @@
     --title-font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --body-font: var(--title-font);
 
+    /* Saint Louis City Flag. */
+    --flag-red: #c8102e;
+    --flag-red-soft: #e12b49;
+
+    --flag-blue: #003478;
+    --flag-blue-soft: #5794d0;
+
+    --flag-gold: #ffdf00;
+    --flag-white: #ffffff;
+
+    /* Brand Colors. */
+    --brand: var(--flag-red);
+    --brand-soft: var(--flag-blue-soft);
+
+    --accent: var(--flag-gold);
+    --accent-soft: #ffe86b;
+
+    /* Backgrounds. */
+    --bg-primary: #080f1c;
+    --bg-secondary: #0d1727;
+
+    /* Surfaces. */
+    --surface-primary: #080f1c;
+    --surface-raised: #132238;
+
+    /* Text. */
+    --text-primary: #f5f7fb;
+    --text-secondary: #a4b0c2;
+    --text-muted: #77869b;
+
+    /* Borders. */
+    --border-subtle: rgba(190, 205, 226, 0.13);
+    --border-soft: rgba(190, 205, 226, 0.07);
+
     /* Calendar Layout. */
     --calendar-row-height: 5rem;
     --time-column-width: clamp(2.8rem, 4vw, 3.5rem);
@@ -21,29 +55,6 @@
     --radius-md: 1rem;
     --radius-lg: 1.5rem;
     --radius-xl: 2rem;
-
-    /* Brand Colors. */
-    --brand: #3c78b5;
-    --brand-soft: #5794d0;
-    --accent: #f4a524;
-    --accent-soft: #ffc861;
-
-    /* Backgrounds. */
-    --bg-primary: #080f1c;
-    --bg-secondary: #0c1625;
-
-    /* Text. */
-    --text-primary: #f3f6fc;
-    --text-secondary: #9ba9bd;
-    --text-muted: #748399;
-
-    /* Borders. */
-    --border-subtle: rgba(174, 194, 222, 0.12);
-    --border-soft: rgba(174, 194, 222, 0.06);
-
-    /* Surfaces. */
-    --surface-primary: #080f1c;
-    --surface-raised: #111d2e;
 
     /* Shadows. */
     --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.18);
@@ -56,7 +67,11 @@
 /* ====================================
    Reset & Base Styles.
 ======================================= */
-*, *::before, *::after { box-sizing: border-box; }
+*, *::before, *::after {
+    box-sizing: border-box;
+    scrollbar-color: rgba(190, 205, 226, 0.2) transparent;
+    scrollbar-width: thin;
+}
 html { inline-size: 100%; block-size: 100%; min-inline-size: 0; font-size: 16px; scroll-behavior: smooth; }
 #root { inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: 0; }
 body
@@ -115,15 +130,14 @@ button
     font: inherit;
     cursor: pointer;
 }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+:where(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+::selection { background: color-mix(in srgb, var(--flag-red) 55%, transparent); color: var(--flag-white); }
 
 /* ====================================
    Scrollbars Styles.
 ======================================= */
-* { scrollbar-color: rgba(174, 194, 222, 0.2) transparent; scrollbar-width: thin; }
 ::-webkit-scrollbar { inline-size: 6px; block-size: 6px; }
-::-webkit-scrollbar-thumb { background: rgba(174, 194, 222, 0.2); border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: rgba(190, 205, 226, 0.2); border-radius: 999px; }
 
 @media (prefers-reduced-motion: reduce)
 {

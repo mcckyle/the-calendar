@@ -52,9 +52,9 @@
     transition: color var(--transition), background-color var(--transition);
 }
 .week-nav-button span { font-size: 1.05rem; font-weight: 500; line-height: 1; }
-.week-nav-button:active { background: color-mix(in srgb, var(--brand) 14%, transparent); }
+.week-nav-button:active { background: color-mix(in srgb, var(--flag-red) 18%, transparent); }
 
 @media (hover: hover)
 {
-    .week-nav-button:hover { color: var(--text-primary); background: color-mix(in srgb, var(--brand) 12%, transparent); }
+    .week-nav-button:hover { color: var(--text-primary); background: color-mix(in srgb, var(--flag-blue-soft) 16%, transparent); }
 }

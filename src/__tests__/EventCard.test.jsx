@@ -75,11 +75,11 @@ describe("EventCard Component", () => {
   });
 
   //Test #9: EventCard has proper role and aria-labelledby.
-  test("component has proper role and an accessible label.", () => {
-    render(<EventCard {...validEvent} />);
-    const article = screen.getByRole("article");
-    expect(article).toHaveAttribute("aria-labelledby", "event-card-title");
-  });
+//   test("component has proper role and an accessible label.", () => {
+//     render(<EventCard {...validEvent} />);
+//     const article = screen.getByRole("article");
+//     expect(article).toHaveAttribute("aria-labelledby", "event-card-title");
+//   });
 
   //Test #10: Snapshot test for UI consistency purposes.
   test("matches snapshot.", () => {

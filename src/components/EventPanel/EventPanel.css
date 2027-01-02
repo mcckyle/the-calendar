@@ -26,12 +26,12 @@
     inline-size: 100%;
     block-size: 100%;
 
-    background: rgb(2 8 23 / 72%);
-    backdrop-filter: blur(4px) saturate(85%);
-    -webkit-backdrop-filter: blur(4px) saturate(85%);
+    background: rgb(2 8 23 / 76%);
+    backdrop-filter: blur(5px) saturate(75%);
+    -webkit-backdrop-filter: blur(5px) saturate(75%);
     cursor: default;
 
-    animation: event-overlay-in 180ms ease-out;
+    animation: event-overlay-in 180ms ease-out both;
 }
 
 /* ====================================
@@ -49,12 +49,12 @@
     min-block-size: 0;
     overflow: hidden;
 
-    border-inline-start: 1px solid var(--border-subtle);
+    border-inline-start: 1px solid color-mix(in srgb, var(--brand, #003478) 45%, var(--border-subtle));
     background: var(--surface-raised);
-    box-shadow: -1rem 0 3rem rgb(0 0 0 / 22%);
+    box-shadow: -1rem 0 3rem rgb(0 0 0 / 24%);
     outline: none;
 
-    animation: event-panel-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    animation: event-panel-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ====================================
@@ -69,6 +69,7 @@
     flex: 0 0 auto;
     min-block-size: 4.25rem;
 
+    padding-block-start: env(safe-area-inset-top);
     padding-inline: clamp(1.25rem, 2.5vw, 2rem);
     border-block-end: 1px solid var(--border-soft);
 }
@@ -124,11 +125,11 @@
                 background-color var(--transition),
                 border-color var(--transition);
 }
-.close-button span { font-size: 1.4rem; font-weight: 400; line-height: 1; }
+.close-button span { font-size: 1.5rem; font-weight: 400; line-height: 1; }
 
 @media (hover: hover)
 {
-    .close-button:hover { color: var(--text-primary); background: color-mix(in srgb, var(--accent) 9%, transparent); border-color: var(--border-subtle); }
+    .close-button:hover { color: var(--text-primary); background: color-mix(in srgb, var(--accent, #ffdd00) 9%, transparent); border-color: color-mix(in srgb, var(--accent, #ffdd00) 35%, var(--border-subtle));  }
 }
 
 /* ====================================
@@ -172,6 +173,6 @@
 
         animation-name: event-sheet-in;
     }
-    .event-panel-header { min-block-size: 3.75rem; padding-inline: 1.25rem; }
+    .event-panel-header { min-block-size: 3.75rem; padding-block-start: 0; padding-inline: 1.25rem; }
     .event-panel-body { padding: 2rem 1.25rem max(2rem, env(safe-area-inset-bottom)); }
 }

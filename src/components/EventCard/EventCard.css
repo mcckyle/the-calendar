@@ -17,7 +17,7 @@
     EventCard Header Styles.
 ======================================= */
 .event-card-header { display: grid; justify-items: start; gap: 1rem; }
-.event-card-accent { inline-size: 2rem; block-size: 0.2rem; border-radius: 999px; background: var(--accent); }
+.event-card-accent { inline-size: 2rem; block-size: 0.2rem; border-radius: 999px; background: var(--accent, #ffdd00); }
 .event-card-title
 {
     color: var(--text-primary);
@@ -47,7 +47,7 @@
     font-weight: 650;
     line-height: 1.5;
 }
-.event-date { color: var(--brand-soft); }
+.event-date { color: var(--brand-soft, #5794d0); }
 .event-time { padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--border-subtle); }
 
 /* ====================================
@@ -104,9 +104,9 @@
     min-block-size: 2.75rem;
     padding-inline: 1.1rem;
     border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border-subtle));
-    background: color-mix(in srgb, var(--brand) 8%, var(--surface-raised));
-    color: var(--brand-soft);
+    border: 1px solid color-mix(in srgb, var(--brand, #003478) 35%, var(--border-subtle));
+    background: color-mix(in srgb, var(--brand, #003478) 12%, var(--surface-raised));
+    color: var(--brand-soft, #5794d0);
     font-size: 0.82rem;
     font-weight: 700;
 
@@ -118,7 +118,7 @@
 
 @media (hover: hover)
 {
-    .event-card-footer a:hover { border-color: color-mix(in srgb, var(--brand-soft) 45%, var(--border-subtle)); background: color-mix(in srgb, var(--brand) 13%, var(--surface-raised)); color: var(--text-primary); }
+    .event-card-footer a:hover { border-color: var(--brand-soft, #5794d0); background: color-mix(in srgb, var(--brand, #003478) 20%, var(--surface-raised)); color: var(--text-primary); }
 }
 
 /* ====================================

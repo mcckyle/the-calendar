@@ -1,8 +1,9 @@
 //Filename: EventCard.jsx
 //Author: Kyle McColgan
-//Date: 14 December 2026
+//Date: 1 January 2026
 //Description: This file contains the embedded Event information for the Saint Louis React calendar project.
 
+import { useId } from "react";
 import { formatEventDate, formatEventTimeRange, formatVenue, hasEventMeta } from "../../utils/eventUtils";
 import "./EventCard.css";
 
@@ -19,6 +20,7 @@ const EventCard = ({
 	venueState,
 	url,
 }) => {
+	const titleId = useId();
 	//Normalize the start time...
 	const parsedStart = startTime ? new Date(startTime) : null;
 	const formattedDate = formatEventDate(parsedStart);
@@ -28,10 +30,10 @@ const EventCard = ({
     const showMeta = hasEventMeta({ date: formattedDate, time: timeRange, allDay });
 
     return (
-	  <article className="event-card" aria-labelledby="event-card-title">
+	  <article className="event-card" aria-labelledby={titleId}>
 		<header className="event-card-header">
 		  <span className="event-card-accent" aria-hidden="true" />
-		  <h3 id="event-card-title" className="event-card-title">
+		  <h3 id={titleId} className="event-card-title">
 		    {title}
 		  </h3>
 
@@ -69,7 +71,7 @@ const EventCard = ({
 			  rel="noopener noreferrer"
 			  aria-label={`Open ${title} event website in a new tab`}
 			>
-			  <span>Open event</span>
+			  <span>Visit event website</span>
 			  <span aria-hidden="true">↗</span>
 			</a>
 		  </footer>

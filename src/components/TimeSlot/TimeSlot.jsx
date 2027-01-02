@@ -1,6 +1,6 @@
 //Filename: TimeSlot.jsx
 //Author: Kyle McColgan
-//Date: 14 December 2026
+//Date: 1 January 2026
 //Description: This file contains the individual time slots for the Saint Louis Events project.
 
 import EventChip from "../EventChip/EventChip.jsx";
@@ -9,10 +9,11 @@ import "./TimeSlot.css";
 const TimeSlot = ({ hour, label, events = [], onEventClick, dayISO }) =>
 {
   const labelId = `time-${dayISO}-${hour}`;
-  const hasEvents = events.length > 0;
+  const eventCount = events.length;
+  const hasEvents = eventCount > 0;
   const timeValue = `${String(hour).padStart(2, "0")}:00`;
   const eventLabel = hasEvents
-    ? `${events.length} ${events.length === 1 ? "event" : "events"}`
+    ? `${events.length} ${eventCount === 1 ? "event" : "events"}`
     : "No scheduled events";
 
   return (
